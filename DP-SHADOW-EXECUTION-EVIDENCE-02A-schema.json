@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deep-prediction.local/schemas/shadow-execution-evidence-v1.json",
+  "title": "Shadow Execution Evidence v1 (stage 1)",
+  "description": "Per-track execution evidence for one simulated Shadow fill. Stage 1 is additive: this object is written alongside a fill and is never read by any decision. Every evidence-bearing field is present and nullable so 'not captured' is distinguishable from 'captured as empty'. generation is null in stage 1 by design.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_level",
+    "evidence_level_label",
+    "time",
+    "book",
+    "walk",
+    "entry_price",
+    "fill_provable",
+    "degradations"
+  ],
+  "properties": {
+    "schema_version": { "const": "shadow-execution-evidence-v1" },
+
+    "evidence_level": {
+      "type": "string",
+      "enum": ["E0", "E1", "E2", "E3", "E4"],
+      "description": "Derived at write time from captured data, never asserted. E0 Unverified; E1 Incomplete; E2 Snapshot-Reproducible; E3 externally corroborated (not produced in stage 1); E4 venue-confirmed (not produced)."
+    },
+    "evidence_level_label": {
+      "type": "string",
+      "enum": [
+        "Unverified",
+        "Incomplete Evidence",
+        "Snapshot-Reproducible",
+        "Externally Corroborated",
+        "Venue-Confirmed"
+      ]
+    },
+
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eval_ms",
+        "due_ms",
+        "actual_sample_ms",
+        "sampling_overshoot_ms",
+        "clock_epoch_id",
+        "clock_anchor_utc_ms",
+        "clock_domain",
+        "source_ms",
+        "anomaly"
+      ],
+      "description": "Four distinct instants that must never be substituted for one another.",
+      "properties": {
+        "eval_ms": { "type": "integer", "description": "Signal instant." },
+        "due_ms": { "type": "integer", "description": "eval_ms + delay_ms." },
+        "actual_sample_ms": {
+          "type": "integer",
+          "description": "The instant the executing branch actually read the book. Never copied from due_ms."
+        },
+        "sampling_overshoot_ms": {
+          "type": "integer",
+          "description": "actual_sample_ms - due_ms. A negative value is legal data and must not be saturated to 0."
+        },
+        "clock_epoch_id": {
+          "type": ["string", "null"],
+          "description": "Process clock epoch. Null in stage 1, which forces an E1 downgrade rather than allowing an invalid cross-process comparison."
+        },
+        "clock_anchor_utc_ms": { "type": ["integer", "null"] },
+        "clock_domain": { "type": "string", "enum": ["monotonic_anchored", "injected"] },
+        "source_ms": {
+          "type": ["integer", "null"],
+          "description": "Venue-provided timestamp. A DIFFERENT clock domain from every other field here; never subtract it from them."
+        },
+        "anomaly": {
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "negative_sampling_overshoot",
+            "sample_before_signal",
+            "sample_after_window_end",
+            "clock_epoch_unknown"
+          ],
+          "description": "Any non-null value caps the record at E1 and is explained in degradations."
+        }
+      }
+    },
+
+    "book": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "book_full",
+        "book_fidelity",
+        "book_source",
+        "book_snapshot_ms",
+        "book_received_ms",
+        "snapshot_sequence",
+        "snapshot_fingerprint",
+        "generation",
+        "generation_status"
+      ],
+      "properties": {
+        "book_full": { "type": "boolean" },
+        "book_fidelity": { "type": "string", "enum": ["Full", "Degraded", "Blind"] },
+        "book_source": { "type": "string" },
+        "book_snapshot_ms": {
+          "type": ["integer", "null"],
+          "description": "Book.snapshot_ms: recv_ms of the anchor the depth was rebuilt from. Null means no surviving anchor."
+        },
+        "book_received_ms": { "type": ["integer", "null"] },
+        "snapshot_sequence": {
+          "type": ["integer", "null"],
+          "description": "Always null in stage 1: this feed carries no venue sequence number."
+        },
+        "snapshot_fingerprint": {
+          "type": ["string", "null"],
+          "description": "token@snapshot_ms, an identity anchor a reviewer can re-check."
+        },
+        "generation": {
+          "type": ["integer", "null"],
+          "description": "Always null in stage 1. A non-null value here means an upstream wiring change and forces an E1 downgrade until stage 2."
+        },
+        "generation_status": {
+          "type": "string",
+          "const": "NOT_CAPTURED_IN_STEP_1",
+          "description": "Explicit statement that the absence of a generation is a capability limit, not a value of zero."
+        }
+      }
+    },
+
+    "walk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed_best_ask",
+        "levels_scanned",
+        "levels",
+        "levels_truncated",
+        "gross_shares",
+        "worst_price",
+        "filled_notional_raw",
+        "remaining_notional",
+        "fill_status"
+      ],
+      "description": "The exact FOK walk the simulator performed, captured inside the same call over the same Book.",
+      "properties": {
+        "observed_best_ask": { "type": ["string", "null"] },
+        "levels_scanned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Ask levels the book actually held. May exceed levels.length when the recording cap was hit."
+        },
+        "levels": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Ascending by price. Capped at MAX_RECORDED_LEVELS = 8.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "price",
+              "available_shares",
+              "consumed_shares",
+              "consumed_notional_raw"
+            ],
+            "properties": {
+              "price": { "type": "string" },
+              "available_shares": { "type": "string" },
+              "consumed_shares": { "type": "string" },
+              "consumed_notional_raw": {
+                "type": "string",
+                "description": "RAW size * price as accumulated by the engine. NOT the clamped reported notional; using the clamped value would break offline re-derivation at the crossing level."
+              }
+            }
+          }
+        },
+        "levels_truncated": {
+          "type": "boolean",
+          "description": "True when recording stopped at the cap. A truncated walk can never support E2."
+        },
+        "gross_shares": { "type": "string" },
+        "worst_price": { "type": ["string", "null"] },
+        "filled_notional_raw": {
+          "type": "string",
+          "description": "Running total when the walk stopped, unclamped."
+        },
+        "remaining_notional": { "type": "string" },
+        "fill_status": { "type": "string", "enum": ["filled", "no_match", "unhealthy", "stale"] }
+      }
+    },
+
+    "entry_price": { "type": ["string", "null"] },
+
+    "fill_provable": {
+      "type": "boolean",
+      "description": "CLASSIFICATION ONLY. Must never gate a signal, a fill, an entry price, a direction or a PnL."
+    },
+
+    "degradations": {
+      "type": "array",
+      "description": "Why the record did not reach E2. Empty when the record is clean.",
+      "items": { "type": "string" }
+    }
+  }
+}

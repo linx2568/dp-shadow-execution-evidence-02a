@@ -1,0 +1,159 @@
+{
+ "_task": "DP-SHADOW-EXECUTION-EVIDENCE-02A",
+ "_generated": "2026-12-13",
+ "_mode": "local source implementation; NOT deployed",
+ "_stage": "stage 1 (evidence capture only; generation propagation deferred to stage 2)",
+ "deliverables": [
+  {
+   "path": "DP-SHADOW-EXECUTION-EVIDENCE-02A-REPORT.md",
+   "bytes": 19345,
+   "mime": "text/markdown",
+   "sha256": "29B69EC00DF81ED8E900029E091F3E87427FAAC43CB25AB722EA3D09F3279463",
+   "role": "REPORT"
+  },
+  {
+   "path": "DP-SHADOW-EXECUTION-EVIDENCE-02A-schema.json",
+   "bytes": 7665,
+   "mime": "application/schema+json",
+   "sha256": "1A6E65C6DD08CE494230885F7DC3ED374FD90CE9CBFE732319940021F6A6F4A7",
+   "role": "SCHEMA"
+  },
+  {
+   "path": "DP-SHADOW-EXECUTION-EVIDENCE-02A-data-dictionary.md",
+   "bytes": 11559,
+   "mime": "text/markdown",
+   "sha256": "2A69BAAC1794A314C029C10FE0F3FAE28C27A187E2E566ECA4ACC8B29A206863",
+   "role": "DOC"
+  },
+  {
+   "path": "DP-SHADOW-EXECUTION-EVIDENCE-02A-SAMPLE.json",
+   "bytes": 1229,
+   "mime": "application/json",
+   "sha256": "13F57B944A5F3322D0DE2FFD04CAEC05A401927BAE6D72BEF946B8E972B9D0F0",
+   "role": "SAMPLE"
+  },
+  {
+   "path": "DP-SHADOW-EXECUTION-EVIDENCE-02A-regression.json",
+   "bytes": 375,
+   "mime": "application/json",
+   "sha256": "D0D79763EF27B28349CE2A4D48732A2AC3A8399ED616826AF4E810D267496379",
+   "role": "REGRESSION"
+  }
+ ],
+ "source_changed": [
+  {
+   "file": "crates/core/src/shadow.rs",
+   "bytes_before": 316580,
+   "bytes_after": 527691,
+   "sha256_before": "C18B52292012C4EFEDDABE237045EF501EE5E9B0439327717E7C5C0955D74DD7",
+   "sha256_after": "5F1297E37706DB1E86BCF9D876679B128C99E11FCA35CA292E65ABD0F4727460",
+   "modified": true
+  },
+  {
+   "file": "crates/core/src/shadow_evidence.rs",
+   "bytes_before": 0,
+   "bytes_after": 22089,
+   "sha256_before": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+   "sha256_after": "AE572A509F13A463CAED7FBDC2E30B5B5FA46B5BF92F19777EB45CD3DBA9C19D",
+   "modified": true
+  },
+  {
+   "file": "crates/core/src/lib.rs",
+   "bytes_before": 2112,
+   "bytes_after": 2137,
+   "sha256_before": "C5C78056ED74EBE1CD459DBBAA6D1D5D9DCB19DAF58E9D5F18964D6F42793255",
+   "sha256_after": "FF82B0F7B3AF66DFADC72B5BE6F51C3C1459EB2B708C95C35ED3E027B6034545",
+   "modified": true
+  }
+ ],
+ "source_untouched": [
+  {
+   "file": "crates/core/src/strategy.rs",
+   "bytes": 61556,
+   "sha256": "4F02BE21C2A2845ECEC4369B3F7BE4DF56257E0DF3ADB5420A070FFC0614BA69",
+   "identical_to_head": false
+  },
+  {
+   "file": "crates/core/src/replay.rs",
+   "bytes": 46035,
+   "sha256": "82CC68C5497947A0420DF9DD1BF58468F5269F23BA99CA96AA450A96315B52FB",
+   "identical_to_head": true
+  },
+  {
+   "file": "crates/core/src/fees.rs",
+   "bytes": 17662,
+   "sha256": "FB4F08FC4F7C685F4A8FE75B2C453093820B57BCD8EC23F45D342FA973F52621",
+   "identical_to_head": true
+  }
+ ],
+ "repo": {
+  "head": "af7eaa08c3b99247fe9927ec971bd3ed86daee04",
+  "branch": "main",
+  "ahead": 34,
+  "committed": false,
+  "pushed": false
+ },
+ "tests": {
+  "core": {
+   "command": "cargo test -p deep-prediction --lib",
+   "baseline": 703,
+   "now": 715,
+   "result": "715 passed / 0 failed / 7 ignored",
+   "new_tests": 12
+  },
+  "desktop": {
+   "command": "cargo test --bin deep-prediction-desktop",
+   "result": "150 passed / 0 failed / 1 ignored"
+  },
+  "behaviour_regression": {
+   "tracks_checked": 1142,
+   "mismatches": 0,
+   "historical_rows_with_evidence": 0
+  }
+ },
+ "evidence_levels": {
+  "implemented": [
+   "E0",
+   "E1",
+   "E2"
+  ],
+  "not_implemented": [
+   "E3",
+   "E4"
+  ],
+  "production_ceiling_reason": "clock_epoch_id is None in stage 1, which forces E1 until stage 2"
+ },
+ "size": {
+  "bytes_per_record_1_level": 1019,
+  "bytes_per_extra_level": 116,
+  "bytes_3_levels": 1251,
+  "bytes_8_levels_cap": 1831,
+  "tracks_per_day": 85.3,
+  "filled_per_day": 66.7,
+  "mb_30d_all_tracks_3_levels": 3.05,
+  "mb_30d_filled_only_3_levels": 2.39
+ },
+ "input_ledger": {
+  "path_label": "<EVIDENCE_ROOT>/shadow_trades.jsonl",
+  "bytes": 733811,
+  "lines": 571,
+  "sha256_after_run": "275ADE9727336A6F9235E00C45AAFF263764095B3E7C71F7719C9631F4F9B344",
+  "unmodified": true,
+  "expected_sha256": "275ADE9727336A6F9235E00C45AAFF263764095B3E7C71F7719C9631F4F9B344"
+ },
+ "awaiting_approval": [
+  "clock_epoch_id/clock_anchor_utc_ms need a clock.rs accessor (~3 lines) to reach E2 in production",
+  "whether to attach evidence to all tracks (3.05 MB/30d) or filled tracks only (2.39 MB/30d)",
+  "whether stronger new-vs-old behaviour comparison is required (needs synthetic-window harness approval)"
+ ],
+ "boundaries": [
+  "No SSH, no production VPS, no production Shadow read/write.",
+  "dp-shadow not deployed, stopped or restarted. dp-live not started. Kill switch unchanged.",
+  "No credentials loaded. No strategy/Gate/Live change.",
+  "RxProbe / SubGen / generation propagation untouched.",
+  "E3/E4 not implemented.",
+  "DP-RESEARCH-02 T0/T1 and preregistration untouched.",
+  "No user uncommitted work overwritten. No repo-wide cargo fmt.",
+  "Nothing committed or pushed."
+ ]
+}

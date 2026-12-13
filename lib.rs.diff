@@ -1,0 +1,12 @@
+diff --git a/crates/core/src/lib.rs b/crates/core/src/lib.rs
+index 4328158..2f4a5cc 100644
+--- a/crates/core/src/lib.rs
++++ b/crates/core/src/lib.rs
+@@ -44,6 +44,7 @@ pub mod recorder;
+ pub mod recording_api;
+ pub mod settlement;
+ pub mod shadow;
++pub mod shadow_evidence;
+ pub mod shutdown;
+ pub mod storage;
+ pub mod strategy;

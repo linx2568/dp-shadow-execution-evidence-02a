@@ -1,0 +1,48 @@
+{
+ "schema_version": "shadow-execution-evidence-v1",
+ "evidence_level": "E2",
+ "evidence_level_label": "Snapshot-Reproducible",
+ "time": {
+  "eval_ms": 1797020720000,
+  "due_ms": 1797020721000,
+  "actual_sample_ms": 1797020721003,
+  "sampling_overshoot_ms": 3,
+  "clock_epoch_id": null,
+  "clock_anchor_utc_ms": null,
+  "clock_domain": "monotonic_anchored",
+  "source_ms": null,
+  "anomaly": null
+ },
+ "book": {
+  "book_full": true,
+  "book_fidelity": "Full",
+  "book_source": "ws_incremental",
+  "book_snapshot_ms": 1797020719500,
+  "book_received_ms": 1797020720200,
+  "snapshot_sequence": null,
+  "snapshot_fingerprint": "UP-TOKEN@1797020719500",
+  "generation": null,
+  "generation_status": "NOT_CAPTURED_IN_STEP_1"
+ },
+ "walk": {
+  "observed_best_ask": "0.7",
+  "levels_scanned": 2,
+  "levels": [
+   {
+    "price": "0.7",
+    "available_shares": "10",
+    "consumed_shares": "10.000000",
+    "consumed_notional_raw": "7.0"
+   }
+  ],
+  "levels_truncated": false,
+  "gross_shares": "1.428571",
+  "worst_price": "0.7",
+  "filled_notional_raw": "7.0",
+  "remaining_notional": "0",
+  "fill_status": "filled"
+ },
+ "entry_price": "0.700",
+ "fill_provable": true,
+ "degradations": []
+}

@@ -1,0 +1,9 @@
+{
+ "task": "DP-SHADOW-EXECUTION-EVIDENCE-02A",
+ "ledger": "shadow_trades.jsonl",
+ "tracks_checked": 1142,
+ "behaviour_mismatches": 0,
+ "mismatch_samples": [],
+ "historical_rows_carrying_evidence_field": 0,
+ "note": "The frozen ledger predates the evidence field, so every track must degrade to no evidence. A non-zero count here would mean the reader invented one."
+}
