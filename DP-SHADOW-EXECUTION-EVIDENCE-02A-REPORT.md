@@ -297,7 +297,23 @@ test result: ok. 150 passed; 0 failed; 1 ignored
 
 我在 `execute_due_tracks` 中把 `ExactFill::non_fill(Stale, ...)` 的原因字符串
 **误改为** `"book stale or gap during fill"`，随即改回原值 `"book stale or gap during delay"`。
-最终代码与原值一致。**这是本轮唯一一次触及既有字符串，已复原。**
+最终代码与原值一致。
+
+### 6.4 一次操作事故及其恢复（必须记录）
+
+删除临时 dump 测试时，我的 PowerShell 切片逻辑写错（`$lines[0..12840]` 之后又做了一次
+`Remove`，索引已失效），把 `shadow.rs` 变成 24,234 行的**双份副本**。发现后我：
+
+1. 定位重复接缝（第 12,842 行重新出现文件头注释）；
+2. 只保留第一份完整副本，补回 `mod tests` 的右花括号；
+3. 从 HEAD 重建 `lib.rs`，消除一次误引入的模块顺序重排（现为净 +1 行）；
+4. 把 `shadow.rs` 行尾从 CRLF 转回 LF（HEAD 本身即 LF）；
+5. 全量复测：**715 passed**、12 个证据测试齐全、无 dump 残留。
+
+恢复后的文件已逐项验证：`mod tests` 唯一、`pub struct SimulatedWalk` 定义唯一、
+12 个 `evidence_02a_*` 测试齐全、无 `dump_sample_record` 残留。
+**这是操作失误，不是代码缺陷**，但必须如实记录，因为它说明了为什么本次改动过程中
+出现过行尾变化，以及为什么最终 `lib.rs` 的 diff 是净 +1 行。
 
 ---
 
